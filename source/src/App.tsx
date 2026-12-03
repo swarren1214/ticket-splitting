@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { derive, fmt, initState, reducer, type Scenario } from './store';
-import { AppCtx, Icon, type Device, type Overlay } from './ui/kit';
+import { AppCtx, Icon, type Device, type Overlay, type Phase } from './ui/kit';
 import { OverlayHost } from './ui/overlays';
 import { Countertop } from './countertop/Countertop';
 import { Mobile } from './mobile/Mobile';
@@ -15,19 +15,22 @@ const SIZES: Record<Preview, { w: number; h: number; label: string; device: Devi
   'ipad-mini': { w: 1133, h: 744, label: 'iPad mini', device: 'counter' },
 };
 
-// Every preview supports ?device=<preview>&full or #<preview>-full.
+// Previews support ?device=<preview>&phase=1|2|3&full or #<preview>-full.
 const params = new URLSearchParams(location.search);
 const hash = location.hash.slice(1);
 const handheldViewport = window.matchMedia('(max-width: 599px), (max-height: 599px) and (pointer: coarse)');
 const requestedPreview = params.get('device') || hash.replace(/-full$/, '');
 const initialPreview = (Object.keys(SIZES) as Preview[]).find(k => k === requestedPreview);
 if (requestedPreview && !initialPreview) console.warn(`Unknown device preview: ${requestedPreview}`);
+const requestedPhase = Number(params.get('phase'));
+const initialPhase: Phase = requestedPhase === 1 || requestedPhase === 2 || requestedPhase === 3 ? requestedPhase : 3;
 const standalone = window.matchMedia('(display-mode: standalone)').matches;
 
 export default function App() {
   const [scenario, setScenario] = useState<Scenario>((params.get('scenario') as Scenario) || 'midSplit');
   const [s, d] = useReducer(reducer, scenario, initState);
   const [preview, setPreview] = useState<Preview>(initialPreview ?? (handheldViewport.matches ? 'mobile' : 'counter'));
+  const [phase, setPhase] = useState<Phase>(initialPhase);
   const [full, setFull] = useState(params.has('full') || hash.endsWith('-full') || standalone);
   const [handheld, setHandheld] = useState(handheldViewport.matches);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
@@ -98,12 +101,20 @@ export default function App() {
     const url = new URL(location.href);
     url.searchParams.delete('full');
     if (url.searchParams.has('device')) url.searchParams.set('device', preview);
+    url.searchParams.set('phase', String(phase));
     url.hash = preview + (full ? '-full' : '');
     try { history.replaceState(null, '', url); }
     catch (error) { console.warn('Could not update the prototype preview URL.', error); }
-  }, [preview, full]);
+  }, [preview, full, phase]);
 
   useEffect(() => { setOverlay(null); }, [preview]);
+  useEffect(() => {
+    setOverlay(current => {
+      if (current?.kind === 'ticketMenu' && phase < 2) return null;
+      if ((current?.kind === 'pay' || current?.kind === 'voidPayment') && phase < 3) return null;
+      return current;
+    });
+  }, [phase]);
   useEffect(() => {
     setOverlay(current => current?.kind === 'tabMenu' ? null : current);
   }, [full]);
@@ -126,7 +137,7 @@ export default function App() {
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
   }, [overlay, full, s.selected.length]);
 
-  const ctx = { s, d, v, overlay, open: setOverlay, close: () => setOverlay(null), device, scale, frameRef, full, enterFull, exitFull };
+  const ctx = { s, d, v, overlay, open: setOverlay, close: () => setOverlay(null), device, scale, frameRef, full, phase, enterFull, exitFull };
   const reset = (sc: Scenario = scenario) => { setScenario(sc); d({ type: 'RESET', scenario: sc }); setOverlay(null); };
   const allPaid = v.tabs.length > 0 && v.tabs.every(t => t.paid);
   const ended = s.orderVoided || allPaid || v.tabs.length === 0;
@@ -177,6 +188,16 @@ export default function App() {
               </select>
             </label>
             <button className="btn tb-btn" onClick={() => reset()}><Icon n="undo" s={16} />Reset</button>
+            <label className="tb-select">Version
+              <select value={phase} onChange={e => {
+                const next = Number(e.target.value);
+                if (next === 1 || next === 2 || next === 3) setPhase(next);
+              }}>
+                <option value={1}>Phase 1</option>
+                <option value={2}>Phase 2</option>
+                <option value={3}>Phase 3</option>
+              </select>
+            </label>
             <button className="btn tb-btn" onClick={enterFull}><Icon n="maximize" s={16} />Full screen</button>
             {(location.protocol === 'http:' || location.protocol === 'https:') && (
               <form className="toolbar-lock" method="post" action={'/__access/logout' + location.search + location.hash}>

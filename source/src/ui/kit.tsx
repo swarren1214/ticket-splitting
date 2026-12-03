@@ -17,11 +17,12 @@ export type Overlay =
   | { kind: 'customer' } | { kind: 'info' } | { kind: 'adjust' } | { kind: 'voidOrder' }
   | { kind: 'ticketMenu' } | { kind: 'tabMenu'; tabId: string; anchor?: DOMRect } | { kind: 'viewTicket'; number: number };
 export type Device = 'counter' | 'mobile';
+export type Phase = 1 | 2 | 3;
 export interface Ctx {
   s: State; d: React.Dispatch<Action>; v: ReturnType<typeof derive>;
   overlay: Overlay | null; open: (o: Overlay) => void; close: () => void;
   device: Device; scale: number; frameRef: React.RefObject<HTMLDivElement>;
-  full: boolean; enterFull: () => void; exitFull: () => void;
+  full: boolean; phase: Phase; enterFull: () => void; exitFull: () => void;
 }
 export const AppCtx = createContext<Ctx>(null as unknown as Ctx);
 export const useApp = () => useContext(AppCtx);
@@ -65,14 +66,14 @@ export function ItemDetails({ line }: { line: LineView }) {
 }
 
 export function PaidTabActions({ t, mobile = false }: { t: TabView; mobile?: boolean }) {
-  const { open } = useApp();
+  const { open, phase } = useApp();
   return (
     <div className="paid-tab-actions">
       <div className={'paid-bar' + (mobile ? ' m' : '')}>
         <Icon n="ok" s={mobile ? 20 : 18} />{mobile ? `${t.tab.name} paid · ${fmt(t.b.total)}` : `Paid ${fmt(t.b.total)}`}
       </div>
-      <button className="btn dan void-payment" aria-label={`Void payment for ${t.tab.name}`}
-        onClick={() => open({ kind: 'voidPayment', tabId: t.tab.id })}><Icon n="ban" />Void payment</button>
+      {phase === 3 && <button className="btn dan void-payment" aria-label={`Void payment for ${t.tab.name}`}
+        onClick={() => open({ kind: 'voidPayment', tabId: t.tab.id })}><Icon n="ban" />Void payment</button>}
     </div>
   );
 }

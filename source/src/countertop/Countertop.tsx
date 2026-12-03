@@ -31,7 +31,7 @@ function Row({ l, paid }: { l: LineView; paid: boolean }) {
 }
 
 function Column({ t }: { t: TabView }) {
-  const { s, d, open } = useApp();
+  const { s, d, open, phase } = useApp();
   const drag = useDragging();
   const { selIn } = useTabHelpers();
   const { setNodeRef, isOver } = useDroppable({ id: 'tab:' + t.tab.id, disabled: t.paid });
@@ -83,8 +83,8 @@ function Column({ t }: { t: TabView }) {
         </div>
         {t.paid ? <div className="tab-checkout"><PaidTabActions t={t} /></div>
           : <div className="tab-checkout">
-            <button className="btn pri checkout" disabled={!n} onClick={() => open({ kind: 'pay', tabId: t.tab.id })}>
-              <span className="row-flex"><Icon n="card" s={18} />Pay</span><Money c={t.b.total} /></button>
+            {phase === 3 && <button className="btn pri checkout" disabled={!n} onClick={() => open({ kind: 'pay', tabId: t.tab.id })}>
+              <span className="row-flex"><Icon n="card" s={18} />Pay</span><Money c={t.b.total} /></button>}
             <button ref={moreRef} className="ib tab-menu-button" aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id, anchor: moreRef.current!.getBoundingClientRect() })}><Icon n="more" /></button>
           </div>}
       </div>
@@ -113,7 +113,7 @@ function NewZone() {
 }
 
 function TopBar() {
-  const { s, d, full, enterFull, exitFull } = useApp();
+  const { s, d, full, phase, enterFull, exitFull, open } = useApp();
   return (
     <header className="ct-top">
       <div className="ct-top-left">
@@ -137,6 +137,7 @@ function TopBar() {
         <NetworkStatus compact />
         <button className="ib ct-head-action" aria-label="Print" title="Print" onClick={() => d({ type: 'TOAST', text: 'Ticket sent to printer' })}><Icon n="print" s={22} /></button>
         <button className="ib ct-head-action" aria-label={full ? 'Exit full screen' : 'Full screen'} title={full ? 'Exit full screen' : 'Full screen'} onClick={() => full ? exitFull() : enterFull()}><Icon n="squarePlus" s={22} /></button>
+        {phase >= 2 && <button className="ib ct-head-action" aria-label="Ticket actions" title="Ticket actions" onClick={() => open({ kind: 'ticketMenu' })}><Icon n="more" s={22} /></button>}
       </div>
     </header>
   );

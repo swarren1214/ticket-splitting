@@ -404,7 +404,7 @@ function ViewTicket({ number }: { number: number }) {
 // ---------------- menus ----------------
 /** Tab actions. Countertop: anchored popover. Mobile: bottom sheet. */
 function TabMenu({ tabId, anchor }: { tabId: string; anchor?: DOMRect }) {
-  const { v, d, close, open, device, scale, frameRef, s } = useApp();
+  const { v, d, close, open, device, scale, frameRef, s, phase } = useApp();
   const { others, selIn, open: openTabs } = useTabHelpers();
   const removeTab = useRemoveTab();
   const t = v.tabs.find(x => x.tab.id === tabId)!;
@@ -443,7 +443,7 @@ function TabMenu({ tabId, anchor }: { tabId: string; anchor?: DOMRect }) {
   };
   const body = (
     <>
-      {device === 'mobile' && !t.paid && (
+      {phase === 3 && device === 'mobile' && !t.paid && (
         <button className="btn pri big" style={{ width: '100%', marginBottom: 8 }} disabled={empty} onClick={() => open({ kind: 'pay', tabId })}><Icon n="card" />Pay {t.tab.name} · {fmt(t.b.total)}</button>
       )}
       {moveRow('all', 'Move all items to…', moveAllDisabled)}
@@ -496,23 +496,23 @@ function TicketMenu() {
       {page === 'cancel' && <CancelSplitsDetails />}
       {page === 'voidOrder' && <VoidOrderDetails />}
       {page === 'menu' && <>
-      <div className="lbl">Split</div>
-      <div className="tiles">
-        <button className="tile" onClick={() => { d({ type: 'ADD_TAB' }); close(); }}><Icon n="plus" s={22} />Add tab</button>
-        <button className="tile" disabled={anyPaid} onClick={() => { d({ type: 'BY_SEAT' }); close(); }}><Icon n="seat" s={22} />By seat</button>
-        <button className="tile" disabled={anyPaid} onClick={() => setPage('even')}><Icon n="even" s={22} />Evenly</button>
-        <button className="tile red" disabled={anyPaid || v.tabs.length < 2} onClick={() => setPage('cancel')}><Icon n="x" s={22} />Cancel splits</button>
-      </div>
-      {anyPaid && <p className="muted small" style={{ margin: '-6px 0 12px' }}>Re-splitting is off once a tab is paid.</p>}
-      <div className="lbl">Ticket</div>
-      <button className="li" onClick={() => setPage('customer')}><Icon n="user" /><span>View customer</span></button>
-      <button className="li" onClick={() => setPage('info')}><Icon n="info" /><span>Ticket info</span></button>
-      <button className="li" onClick={() => setPage('adjust')}><Icon n="tag" /><span>Discounts</span></button>
-      <button className="li" onClick={() => setPage('adjust')}><Icon n="pct" /><span>Service charges &amp; fees</span></button>
-      <button className="li" onClick={() => { d({ type: 'TOAST', text: 'Ticket sent to printer' }); close(); }}><Icon n="print" /><span>Print ticket</span></button>
-      {full && <button className="li" onClick={exitFull}><Icon n="minimize" /><span>Exit full screen</span></button>}
-      <div style={{ height: 8 }} />
-      <button className="li red" disabled={anyPaid} onClick={() => setPage('voidOrder')}><Icon n="ban" /><span>Void order{anyPaid && <span className="li-sub">A tab is already paid</span>}</span></button>
+        <div className="lbl">Split</div>
+        <div className="tiles">
+          <button className="tile" onClick={() => { d({ type: 'ADD_TAB' }); close(); }}><Icon n="plus" s={22} />Add tab</button>
+          <button className="tile" disabled={anyPaid} onClick={() => { d({ type: 'BY_SEAT' }); close(); }}><Icon n="seat" s={22} />By seat</button>
+          <button className="tile" disabled={anyPaid} onClick={() => setPage('even')}><Icon n="even" s={22} />Evenly</button>
+          <button className="tile red" disabled={anyPaid || v.tabs.length < 2} onClick={() => setPage('cancel')}><Icon n="x" s={22} />Cancel splits</button>
+        </div>
+        {anyPaid && <p className="muted small" style={{ margin: '-6px 0 12px' }}>Re-splitting is off once a tab is paid.</p>}
+        <div className="lbl">Ticket</div>
+        <button className="li" onClick={() => setPage('customer')}><Icon n="user" /><span>View customer</span></button>
+        <button className="li" onClick={() => setPage('info')}><Icon n="info" /><span>Ticket info</span></button>
+        <button className="li" onClick={() => setPage('adjust')}><Icon n="tag" /><span>Discounts</span></button>
+        <button className="li" onClick={() => setPage('adjust')}><Icon n="pct" /><span>Service charges &amp; fees</span></button>
+        <button className="li" onClick={() => { d({ type: 'TOAST', text: 'Ticket sent to printer' }); close(); }}><Icon n="print" /><span>Print ticket</span></button>
+        {full && <button className="li" onClick={exitFull}><Icon n="minimize" /><span>Exit full screen</span></button>}
+        <div style={{ height: 8 }} />
+        <button className="li red" disabled={anyPaid} onClick={() => setPage('voidOrder')}><Icon n="ban" /><span>Void order{anyPaid && <span className="li-sub">A tab is already paid</span>}</span></button>
       </>}
     </Panel>
   );
@@ -528,8 +528,9 @@ function Freeze({ children }: { children: React.ReactNode }) {
 }
 
 export function OverlayHost() {
-  const { overlay } = useApp();
-  const o = overlay;
+  const { overlay, phase } = useApp();
+  const o = overlay && ((overlay.kind === 'ticketMenu' && phase < 2)
+    || ((overlay.kind === 'pay' || overlay.kind === 'voidPayment') && phase < 3)) ? null : overlay;
   const key = o ? o.kind + ('tabId' in o ? o.tabId : '') : null;
   const modalRef = useModalFocus(key);
   return (
@@ -545,12 +546,12 @@ export function OverlayHost() {
             {o.kind === 'discount' && <Discount itemIds={o.itemIds} />}
             {o.kind === 'void' && <VoidItems itemIds={o.itemIds} />}
             {o.kind === 'voidOrder' && <VoidOrder />}
-            {o.kind === 'pay' && <Pay tabId={o.tabId} />}
-            {o.kind === 'voidPayment' && <VoidPayment tabId={o.tabId} />}
+            {o.kind === 'pay' && phase === 3 && <Pay tabId={o.tabId} />}
+            {o.kind === 'voidPayment' && phase === 3 && <VoidPayment tabId={o.tabId} />}
             {o.kind === 'customer' && <Customer />}
             {o.kind === 'info' && <Info />}
             {o.kind === 'adjust' && <Adjust />}
-            {o.kind === 'ticketMenu' && <TicketMenu />}
+            {o.kind === 'ticketMenu' && phase >= 2 && <TicketMenu />}
             {o.kind === 'tabMenu' && <TabMenu tabId={o.tabId} anchor={o.anchor} />}
             {o.kind === 'viewTicket' && <ViewTicket number={o.number} />}
           </Freeze></motion.div>

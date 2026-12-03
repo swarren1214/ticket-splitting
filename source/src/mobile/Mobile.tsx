@@ -10,7 +10,7 @@ import { Banner } from '../countertop/Countertop';
 const spring = { type: 'spring' as const, stiffness: 420, damping: 36 };
 
 function Header() {
-  const { s, d, open, v } = useApp();
+  const { s, d, open, phase, v } = useApp();
   return (
     <header className="m-head">
       <button className="ib gh" aria-label="Back" onClick={() => d({ type: 'TOAST', text: 'Back to order (outside this prototype)', tone: 'info' })}><Icon n="back" s={22} /></button>
@@ -20,7 +20,7 @@ function Header() {
       </div>
       <button className="ib gh" aria-label="Undo" disabled={!s.past.length} onClick={() => d({ type: 'UNDO' })}><Icon n="undo" /></button>
       <button className="ib gh" aria-label="Redo" disabled={!s.future.length} onClick={() => d({ type: 'REDO' })}><Icon n="redo" /></button>
-      <button className="ib gh" aria-label="Ticket actions" onClick={() => open({ kind: 'ticketMenu' })}><Icon n="more" s={22} /></button>
+      {phase >= 2 && <button className="ib gh" aria-label="Ticket actions" onClick={() => open({ kind: 'ticketMenu' })}><Icon n="more" s={22} /></button>}
     </header>
   );
 }
@@ -111,7 +111,7 @@ function MRow({ l, paid }: { l: LineView; paid: boolean }) {
 }
 
 function TabCard({ t }: { t: TabView }) {
-  const { s, d, open } = useApp();
+  const { s, d, open, phase } = useApp();
   const { selIn } = useTabHelpers();
   const [adjOpen, setAdjOpen] = useState(false);
   const mine = selIn(t.tab.id);
@@ -156,7 +156,7 @@ function TabCard({ t }: { t: TabView }) {
       <div className="m-card-checkout tab-checkout">
         {t.paid ? <PaidTabActions t={t} mobile />
           : <>
-            {!s.selected.length && <button className="btn pri checkout m" disabled={!n} onClick={() => open({ kind: 'pay', tabId: t.tab.id })}>
+            {phase === 3 && !s.selected.length && <button className="btn pri checkout m" disabled={!n} onClick={() => open({ kind: 'pay', tabId: t.tab.id })}>
               <span className="row-flex"><Icon n="card" />Pay {t.tab.name}</span><Money c={t.b.total} /></button>}
             <button className="ib tab-menu-button" aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id })}><Icon n="more" s={22} /></button>
           </>}
