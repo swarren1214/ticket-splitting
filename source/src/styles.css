@@ -124,7 +124,25 @@ button:disabled { cursor: default; }
 
 /* ---------- countertop ---------- */
 .ct { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.ct-top { height: 64px; flex: none; background: #fff; border-bottom: 1px solid #E5E8EC; display: flex; align-items: center; gap: 10px; padding: 0 16px; z-index: 2; }
+.ct-top { height: 64px; flex: none; background: #fff; border-bottom: 1px solid #E5E8EC; display: flex; align-items: center; gap: 12px; padding: 0 12px; z-index: 2; }
+.ct-top-left, .ct-top-right { display: flex; align-items: center; flex: none; }
+.ct-top-left { gap: 12px; }
+.ct-top-spacer { flex: 1; min-width: 12px; }
+.ct-top .vsep { height: 40px; margin: 0; }
+.ct-head-home.ib { width: 48px; height: 48px; border: 2px solid var(--blue); border-radius: 50%; color: var(--blue); }
+.ct-head-back { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: var(--blue); font-size: 16px; font-weight: 700; }
+.ct-history { height: 48px; display: flex; align-items: center; border: 1px solid #DDE1E7; border-radius: 999px; overflow: hidden; flex: none; }
+.ct-history button { width: 48px; height: 46px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: #111827; }
+.ct-history button:disabled { color: #111827; }
+.ct-history button:active:not(:disabled) { background: #F1F3F5; }
+.ct-history-divider { width: 1px; height: 30px; background: #DDE1E7; }
+.ct-top-right { gap: 8px; margin-left: 8px; }
+.ct-operator { min-width: 124px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-right: 8px; font-size: 14px; white-space: nowrap; }
+.ct-operator strong { font-weight: 700; }
+.ct-operator span { display: flex; align-items: center; gap: 8px; color: #555; }
+.ct-operator i { width: 1px; height: 16px; background: #AEB4BC; }
+.ct-head-action.ib, .ct-top .network-status.compact { width: 48px; height: 48px; flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 2px solid var(--blue); border-radius: 50%; background: #fff; color: var(--blue); }
+.ct-top .network-status.compact .network-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ct-title { font-size: 18px; font-weight: 700; }
 .vsep { width: 1px; height: 32px; background: #E5E8EC; margin: 0 2px; }
 .vsep.dk { background: #343E5E; }

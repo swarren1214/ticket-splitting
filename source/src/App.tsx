@@ -126,7 +126,7 @@ export default function App() {
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
   }, [overlay, full, s.selected.length]);
 
-  const ctx = { s, d, v, overlay, open: setOverlay, close: () => setOverlay(null), device, scale, frameRef, full, exitFull };
+  const ctx = { s, d, v, overlay, open: setOverlay, close: () => setOverlay(null), device, scale, frameRef, full, enterFull, exitFull };
   const reset = (sc: Scenario = scenario) => { setScenario(sc); d({ type: 'RESET', scenario: sc }); setOverlay(null); };
   const allPaid = v.tabs.length > 0 && v.tabs.every(t => t.paid);
   const ended = s.orderVoided || allPaid || v.tabs.length === 0;

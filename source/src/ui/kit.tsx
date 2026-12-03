@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import {
   ArrowRight, ArrowUp, Ban, Banknote, Check as CheckIcon, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
   CircleCheck, Columns2, CreditCard, Ellipsis, ExternalLink, FilePlus, GripVertical, House, Info,
-  LoaderCircle, Lock, Maximize, Merge, Minimize, Minus, Network, Percent, Plus, Printer, Redo2, Send, Split, Tag, Trash2,
+  LoaderCircle, Lock, Maximize, Merge, MessageCircle, Minimize, Minus, Network, Percent, Plus, Printer, Redo2, Send, Split, SquarePlus, Tag, Trash2,
   TriangleAlert, Undo2, UserRound, UsersRound, X,
 } from 'lucide-react';
 import type { Action, LineView, State, TabView } from '../store';
@@ -21,7 +21,7 @@ export interface Ctx {
   s: State; d: React.Dispatch<Action>; v: ReturnType<typeof derive>;
   overlay: Overlay | null; open: (o: Overlay) => void; close: () => void;
   device: Device; scale: number; frameRef: React.RefObject<HTMLDivElement>;
-  full: boolean; exitFull: () => void;
+  full: boolean; enterFull: () => void; exitFull: () => void;
 }
 export const AppCtx = createContext<Ctx>(null as unknown as Ctx);
 export const useApp = () => useContext(AppCtx);
@@ -36,7 +36,7 @@ const icons = {
   down: ChevronDown, up: ChevronUp, right: ChevronRight, pct: Percent,
   alert: TriangleAlert, ok: CircleCheck, grip: GripVertical, send: Send, lock: Lock,
   more: Ellipsis, loader: LoaderCircle,
-  network: Network, maximize: Maximize, minimize: Minimize,
+  network: Network, maximize: Maximize, minimize: Minimize, message: MessageCircle, squarePlus: SquarePlus,
 };
 type IconName = keyof typeof icons;
 const MotionCheck = motion.create(CheckIcon);

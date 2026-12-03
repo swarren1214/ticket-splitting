@@ -113,24 +113,31 @@ function NewZone() {
 }
 
 function TopBar() {
-  const { s, d, open, v } = useApp();
+  const { s, d, full, enterFull, exitFull } = useApp();
   return (
     <header className="ct-top">
-      <button className="ib" aria-label="Home" onClick={() => d({ type: 'TOAST', text: 'Home (outside this prototype)', tone: 'info' })}><Icon n="home" /></button>
-      <button className="btn gh link" aria-label="Back" onClick={() => d({ type: 'TOAST', text: 'Back to order (outside this prototype)', tone: 'info' })}><Icon n="back" /><span className="ct-action-label">Back</span></button>
-      <div className="vsep" />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="ct-title">Split order</div>
-        <div className="muted" style={{ fontSize: 13 }}>Order #184 · Table 12 · {new Set(v.tabs.flatMap(t => t.lines.map(l => l.itemId))).size} items</div>
+      <div className="ct-top-left">
+        <button className="ib ct-head-home" aria-label="Home" onClick={() => d({ type: 'TOAST', text: 'Home (outside this prototype)', tone: 'info' })}><Icon n="home" /></button>
+        <div className="vsep" />
+        <button className="ct-head-back" aria-label="Back" onClick={() => d({ type: 'TOAST', text: 'Back to order (outside this prototype)', tone: 'info' })}><Icon n="back" s={22} /><span>Back</span></button>
       </div>
-      <button className="btn" aria-label="Undo" title="Undo" disabled={!s.past.length} onClick={() => d({ type: 'UNDO' })}><Icon n="undo" s={18} /><span className="ct-action-label">Undo</span></button>
-      <button className="btn" aria-label="Redo" title="Redo" disabled={!s.future.length} onClick={() => d({ type: 'REDO' })}><Icon n="redo" s={18} /><span className="ct-action-label">Redo</span></button>
-      <div className="vsep" />
-      <button className="btn gh" aria-label="Customer" title="Customer" onClick={() => open({ kind: 'customer' })}><Icon n="user" s={18} /><span className="ct-action-label">Customer</span></button>
-      <button className="btn gh" aria-label="Ticket info" title="Ticket info" onClick={() => open({ kind: 'info' })}><Icon n="info" s={18} /><span className="ct-action-label">Ticket info</span></button>
-      <button className="btn gh" aria-label="Print" title="Print" onClick={() => d({ type: 'TOAST', text: 'Ticket sent to printer' })}><Icon n="print" s={18} /><span className="ct-action-label">Print</span></button>
-      <NetworkStatus compact />
-      <button className="ib" aria-label="Ticket actions" onClick={() => open({ kind: 'ticketMenu' })}><Icon n="more" /></button>
+      <div className="ct-top-spacer" />
+      <div className="ct-history" role="group" aria-label="History">
+        <button aria-label="Undo" title="Undo" disabled={!s.past.length} onClick={() => d({ type: 'UNDO' })}><Icon n="undo" s={22} /></button>
+        <span className="ct-history-divider" />
+        <button aria-label="Redo" title="Redo" disabled={!s.future.length} onClick={() => d({ type: 'REDO' })}><Icon n="redo" s={22} /></button>
+      </div>
+      <div className="ct-top-right">
+        <div className="vsep" />
+        <div className="ct-operator">
+          <strong>Dallas Joyce</strong>
+          <span>9:19 AM <i /> 27%</span>
+        </div>
+        <button className="ib ct-head-action" aria-label="Messages" title="Messages" onClick={() => d({ type: 'TOAST', text: 'Messages are outside this prototype', tone: 'info' })}><Icon n="message" s={22} /></button>
+        <NetworkStatus compact />
+        <button className="ib ct-head-action" aria-label="Print" title="Print" onClick={() => d({ type: 'TOAST', text: 'Ticket sent to printer' })}><Icon n="print" s={22} /></button>
+        <button className="ib ct-head-action" aria-label={full ? 'Exit full screen' : 'Full screen'} title={full ? 'Exit full screen' : 'Full screen'} onClick={() => full ? exitFull() : enterFull()}><Icon n="squarePlus" s={22} /></button>
+      </div>
     </header>
   );
 }
