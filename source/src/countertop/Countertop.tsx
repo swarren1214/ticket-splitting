@@ -85,7 +85,9 @@ function Column({ t }: { t: TabView }) {
           : <div className="tab-checkout">
             {phase === 3 && <button className="btn pri checkout" disabled={!n} onClick={() => open({ kind: 'pay', tabId: t.tab.id })}>
               <span className="row-flex"><Icon n="card" s={18} />Pay</span><Money c={t.b.total} /></button>}
-            <button ref={moreRef} className={'ib tab-menu-button' + (phase < 3 ? ' wide' : '')} aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id, anchor: moreRef.current!.getBoundingClientRect() })}><Icon n="more" /></button>
+            <button ref={moreRef} className={phase < 3 ? 'btn tab-menu-button wide' : 'ib tab-menu-button'} aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id, anchor: moreRef.current!.getBoundingClientRect() })}>
+              <Icon n="more" />{phase < 3 && <span>Tab actions</span>}
+            </button>
           </div>}
       </div>
     </motion.section>
