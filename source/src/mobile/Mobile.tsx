@@ -158,7 +158,7 @@ function TabCard({ t }: { t: TabView }) {
           : <>
             {phase === 3 && !s.selected.length && <button className="btn pri checkout m" disabled={!n} onClick={() => open({ kind: 'pay', tabId: t.tab.id })}>
               <span className="row-flex"><Icon n="card" />Pay {t.tab.name}</span><Money c={t.b.total} /></button>}
-            <button className="ib tab-menu-button" aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id })}><Icon n="more" s={22} /></button>
+            <button className={'ib tab-menu-button' + (phase < 3 ? ' wide' : '')} aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id })}><Icon n="more" s={22} /></button>
           </>}
       </div>
     </section>

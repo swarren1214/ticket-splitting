@@ -85,7 +85,7 @@ function Column({ t }: { t: TabView }) {
           : <div className="tab-checkout">
             {phase === 3 && <button className="btn pri checkout" disabled={!n} onClick={() => open({ kind: 'pay', tabId: t.tab.id })}>
               <span className="row-flex"><Icon n="card" s={18} />Pay</span><Money c={t.b.total} /></button>}
-            <button ref={moreRef} className="ib tab-menu-button" aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id, anchor: moreRef.current!.getBoundingClientRect() })}><Icon n="more" /></button>
+            <button ref={moreRef} className={'ib tab-menu-button' + (phase < 3 ? ' wide' : '')} aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id, anchor: moreRef.current!.getBoundingClientRect() })}><Icon n="more" /></button>
           </div>}
       </div>
     </motion.section>
@@ -135,7 +135,7 @@ function TopBar() {
         </div>
         <button className="ib ct-head-action" aria-label="Messages" title="Messages" onClick={() => d({ type: 'TOAST', text: 'Messages are outside this prototype', tone: 'info' })}><Icon n="message" s={22} /></button>
         <NetworkStatus compact />
-        <button className="ib ct-head-action" aria-label="Print" title="Print" onClick={() => d({ type: 'TOAST', text: 'Ticket sent to printer' })}><Icon n="print" s={22} /></button>
+        {phase >= 2 && <button className="ib ct-head-action" aria-label="Print" title="Print" onClick={() => d({ type: 'TOAST', text: 'Ticket sent to printer' })}><Icon n="print" s={22} /></button>}
         <button className="ib ct-head-action" aria-label={full ? 'Exit full screen' : 'Full screen'} title={full ? 'Exit full screen' : 'Full screen'} onClick={() => full ? exitFull() : enterFull()}><Icon n="squarePlus" s={22} /></button>
         {phase >= 2 && <button className="ib ct-head-action" aria-label="Ticket actions" title="Ticket actions" onClick={() => open({ kind: 'ticketMenu' })}><Icon n="more" s={22} /></button>}
       </div>

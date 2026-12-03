@@ -449,7 +449,7 @@ function TabMenu({ tabId, anchor }: { tabId: string; anchor?: DOMRect }) {
       {moveRow('all', 'Move all items to…', moveAllDisabled)}
       {moveRow('sel', 'Move selected items to…', moveSelDisabled)}
       <button className="li" disabled={!!newTicketDisabled} onClick={() => open({ kind: 'newTicket', tabId })}><Icon n="file" /><span>Move to new ticket<span className="li-sub">{newTicketDisabled || 'Creates a new order · can’t be undone'}</span></span></button>
-      <button className="li" disabled={empty} onClick={() => { d({ type: 'TOAST', text: `${t.tab.name} sent to printer` }); close(); }}><Icon n="print" /><span>Print tab</span></button>
+      {phase >= 2 && <button className="li" disabled={empty} onClick={() => { d({ type: 'TOAST', text: `${t.tab.name} sent to printer` }); close(); }}><Icon n="print" /><span>Print tab</span></button>}
       <button className="li red" disabled={!!removeDisabled} onClick={() => { close(); removeTab(tabId); }}><Icon n="trash" /><span>Remove tab{removeDisabled && <span className="li-sub">{removeDisabled}</span>}</span></button>
     </>
   );
@@ -472,7 +472,7 @@ function TabMenu({ tabId, anchor }: { tabId: string; anchor?: DOMRect }) {
 }
 
 function TicketMenu() {
-  const { close, d, v, full, exitFull } = useApp();
+  const { close, d, v, full, phase, exitFull } = useApp();
   const [page, setPage] = useState<'menu' | 'customer' | 'info' | 'adjust' | 'even' | 'cancel' | 'voidOrder'>('menu');
   const [n, setN] = useState(Math.max(2, v.tabs.length));
   const anyPaid = v.tabs.some(t => t.paid);
@@ -509,7 +509,7 @@ function TicketMenu() {
         <button className="li" onClick={() => setPage('info')}><Icon n="info" /><span>Ticket info</span></button>
         <button className="li" onClick={() => setPage('adjust')}><Icon n="tag" /><span>Discounts</span></button>
         <button className="li" onClick={() => setPage('adjust')}><Icon n="pct" /><span>Service charges &amp; fees</span></button>
-        <button className="li" onClick={() => { d({ type: 'TOAST', text: 'Ticket sent to printer' }); close(); }}><Icon n="print" /><span>Print ticket</span></button>
+        {phase >= 2 && <button className="li" onClick={() => { d({ type: 'TOAST', text: 'Ticket sent to printer' }); close(); }}><Icon n="print" /><span>Print ticket</span></button>}
         {full && <button className="li" onClick={exitFull}><Icon n="minimize" /><span>Exit full screen</span></button>}
         <div style={{ height: 8 }} />
         <button className="li red" disabled={anyPaid} onClick={() => setPage('voidOrder')}><Icon n="ban" /><span>Void order{anyPaid && <span className="li-sub">A tab is already paid</span>}</span></button>
