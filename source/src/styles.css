@@ -174,7 +174,9 @@ button:disabled { cursor: default; }
 .tab-checkout .row-flex { flex: 1; min-width: 0; white-space: normal; text-align: left; gap: 8px; }
 .tab-checkout .row-flex svg, .tab-checkout .money { flex: none; }
 .ib.tab-menu-button { width: 52px; height: 52px; border-radius: 50%; }
-.tab-checkout .tab-menu-button.wide { width: 100%; height: 44px; border-radius: 999px; }
+.tab-checkout .tab-menu-button.wide { width: auto; height: 44px; flex: 1; min-width: 0; justify-content: flex-start; border-radius: 999px; }
+.tab-actions-chevron { display: flex; margin-left: auto; }
+.ib.tab-remove-button { width: 52px; height: 52px; flex: none; border-radius: 50%; }
 .paid-bar { margin: 10px 14px 14px; height: 52px; border-radius: 12px; background: #E8F6EE; color: #0E5A30; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .paid-bar.m { margin: 0; height: 56px; }
 .paid-tab-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; }

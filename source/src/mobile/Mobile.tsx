@@ -4,7 +4,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { fmt, fmtSigned, type LineView, type TabView } from '../store';
 import { Check, Dot, Icon, ItemDetails, Money, NetworkStatus, PaidTabActions, ToastHost, useApp } from '../ui/kit';
 import { SplitDnd, useDragging } from '../ui/dnd';
-import { useTabHelpers } from '../ui/overlays';
+import { useRemoveTab, useTabHelpers } from '../ui/overlays';
 import { Banner } from '../countertop/Countertop';
 
 const spring = { type: 'spring' as const, stiffness: 420, damping: 36 };
@@ -111,12 +111,14 @@ function MRow({ l, paid }: { l: LineView; paid: boolean }) {
 }
 
 function TabCard({ t }: { t: TabView }) {
-  const { s, d, open, phase } = useApp();
-  const { selIn } = useTabHelpers();
+  const { s, d, open, overlay, phase } = useApp();
+  const { selIn, open: openTabs } = useTabHelpers();
+  const removeTab = useRemoveTab();
   const [adjOpen, setAdjOpen] = useState(false);
   const mine = selIn(t.tab.id);
   const n = t.lines.length;
   const all = n > 0 && t.lines.every(l => s.selected.includes(l.id));
+  const actionsOpen = overlay?.kind === 'tabMenu' && overlay.tabId === t.tab.id;
   return (
     <section className={'m-card' + (t.paid ? ' paid' : '')} aria-label={t.tab.name}>
       <div className="m-card-head">
@@ -158,9 +160,13 @@ function TabCard({ t }: { t: TabView }) {
           : <>
             {phase === 3 && !s.selected.length && <button className="btn pri checkout m" disabled={!n} onClick={() => open({ kind: 'pay', tabId: t.tab.id })}>
               <span className="row-flex"><Icon n="card" />Pay {t.tab.name}</span><Money c={t.b.total} /></button>}
-            <button className={phase < 3 ? 'btn tab-menu-button wide' : 'ib tab-menu-button'} aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id })}>
-              <Icon n="more" s={22} />{phase < 3 && <span>Tab actions</span>}
-            </button>
+            {phase < 3 ? <>
+              <button className="btn tab-menu-button wide" aria-label={`${t.tab.name} actions`} aria-expanded={actionsOpen} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id })}>
+                <span>Actions</span>
+                <motion.span className="tab-actions-chevron" animate={{ rotate: actionsOpen ? 180 : 0 }} transition={{ duration: 0.2 }}><Icon n="down" s={18} /></motion.span>
+              </button>
+              <button className="ib tab-remove-button" aria-label={`Remove ${t.tab.name}`} title={`Remove ${t.tab.name}`} disabled={openTabs.length < 2} onClick={() => removeTab(t.tab.id)}><Icon n="trash" /></button>
+            </> : <button className="ib tab-menu-button" aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id })}><Icon n="more" s={22} /></button>}
           </>}
       </div>
     </section>

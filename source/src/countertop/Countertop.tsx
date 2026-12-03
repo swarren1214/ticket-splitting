@@ -4,7 +4,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { fmt, type LineView, type TabView } from '../store';
 import { Check, Dot, Icon, ItemDetails, Money, NetworkStatus, PaidTabActions, ToastHost, useApp } from '../ui/kit';
 import { SplitDnd, useDragging } from '../ui/dnd';
-import { useTabHelpers } from '../ui/overlays';
+import { useRemoveTab, useTabHelpers } from '../ui/overlays';
 
 const spring = { type: 'spring' as const, stiffness: 420, damping: 36 };
 
@@ -31,9 +31,10 @@ function Row({ l, paid }: { l: LineView; paid: boolean }) {
 }
 
 function Column({ t }: { t: TabView }) {
-  const { s, d, open, phase } = useApp();
+  const { s, d, open, overlay, phase } = useApp();
   const drag = useDragging();
-  const { selIn } = useTabHelpers();
+  const { selIn, open: openTabs } = useTabHelpers();
+  const removeTab = useRemoveTab();
   const { setNodeRef, isOver } = useDroppable({ id: 'tab:' + t.tab.id, disabled: t.paid });
   const moreRef = useRef<HTMLButtonElement>(null);
   const mine = selIn(t.tab.id);
@@ -42,6 +43,7 @@ function Column({ t }: { t: TabView }) {
   const isTarget = !t.paid && incoming.length > 0 && (mine.length === 0 || !!drag);
   const all = t.lines.length > 0 && t.lines.every(l => s.selected.includes(l.id));
   const n = t.lines.length;
+  const actionsOpen = overlay?.kind === 'tabMenu' && overlay.tabId === t.tab.id;
   return (
     <motion.section layout transition={spring} initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
       ref={setNodeRef} aria-label={t.tab.name} className={'col' + (isTarget ? ' target' : '') + (isOver ? ' over' : '') + (t.paid ? ' paid' : '')}>
@@ -85,9 +87,13 @@ function Column({ t }: { t: TabView }) {
           : <div className="tab-checkout">
             {phase === 3 && <button className="btn pri checkout" disabled={!n} onClick={() => open({ kind: 'pay', tabId: t.tab.id })}>
               <span className="row-flex"><Icon n="card" s={18} />Pay</span><Money c={t.b.total} /></button>}
-            <button ref={moreRef} className={phase < 3 ? 'btn tab-menu-button wide' : 'ib tab-menu-button'} aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id, anchor: moreRef.current!.getBoundingClientRect() })}>
-              <Icon n="more" />{phase < 3 && <span>Tab actions</span>}
-            </button>
+            {phase < 3 ? <>
+              <button ref={moreRef} className="btn tab-menu-button wide" aria-label={`${t.tab.name} actions`} aria-expanded={actionsOpen} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id, anchor: moreRef.current!.getBoundingClientRect() })}>
+                <span>Actions</span>
+                <motion.span className="tab-actions-chevron" animate={{ rotate: actionsOpen ? 180 : 0 }} transition={{ duration: 0.2 }}><Icon n="down" s={18} /></motion.span>
+              </button>
+              <button className="ib tab-remove-button" aria-label={`Remove ${t.tab.name}`} title={`Remove ${t.tab.name}`} disabled={openTabs.length < 2} onClick={() => removeTab(t.tab.id)}><Icon n="trash" /></button>
+            </> : <button ref={moreRef} className="ib tab-menu-button" aria-label={`${t.tab.name} actions`} onClick={() => open({ kind: 'tabMenu', tabId: t.tab.id, anchor: moreRef.current!.getBoundingClientRect() })}><Icon n="more" /></button>}
           </div>}
       </div>
     </motion.section>

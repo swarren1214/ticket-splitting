@@ -450,7 +450,7 @@ function TabMenu({ tabId, anchor }: { tabId: string; anchor?: DOMRect }) {
       {moveRow('sel', 'Move selected items to…', moveSelDisabled)}
       <button className="li" disabled={!!newTicketDisabled} onClick={() => open({ kind: 'newTicket', tabId })}><Icon n="file" /><span>Move to new ticket<span className="li-sub">{newTicketDisabled || 'Creates a new order · can’t be undone'}</span></span></button>
       {phase >= 2 && <button className="li" disabled={empty} onClick={() => { d({ type: 'TOAST', text: `${t.tab.name} sent to printer` }); close(); }}><Icon n="print" /><span>Print tab</span></button>}
-      <button className="li red" disabled={!!removeDisabled} onClick={() => { close(); removeTab(tabId); }}><Icon n="trash" /><span>Remove tab{removeDisabled && <span className="li-sub">{removeDisabled}</span>}</span></button>
+      {phase === 3 && <button className="li red" disabled={!!removeDisabled} onClick={() => { close(); removeTab(tabId); }}><Icon n="trash" /><span>Remove tab{removeDisabled && <span className="li-sub">{removeDisabled}</span>}</span></button>}
     </>
   );
   useEsc(close);
